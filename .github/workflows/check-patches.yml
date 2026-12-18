@@ -23,6 +23,16 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Verify the webhook link (manual runs only, posts nothing)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then echo "Webhook secret is missing"; exit 1; fi
+          code=$(curl -s -o /dev/null -w "%{http_code}" "$DISCORD_WEBHOOK_URL")
+          echo "Discord answered HTTP $code"
+          [ "$code" = "200" ] || { echo "Webhook link is not valid"; exit 1; }
+
       - name: Check for new patches
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
